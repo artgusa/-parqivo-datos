@@ -119,14 +119,15 @@ def incidencias():
 
 # ---------------------------------------------------------------- 3. cámaras
 def camaras():
-    if AHORA.minute % CFG["camaras_cada_min"] >= 5:
+    primera = not any((DATA / "camaras" / "ultima").glob("*.jpg"))
+    if AHORA.minute % CFG["camaras_cada_min"] >= 5 and not primera:
         apuntar("camaras", True, "no toca en esta vuelta")
         return []
     from PIL import Image
     guardadas = []
     for c in sorted(CFG["camaras"], key=lambda c: c["d"])[:CFG["camaras_guardar"]]:
         try:
-            img = Image.open(io.BytesIO(bajar(c["url"] + f"?t={int(time.time())}"))).convert("L")
+            img = Image.open(io.BytesIO(bajar(c["url"]))).convert("L")
             img.thumbnail((480, 480))
             ruta = DATA / "camaras" / HOY / f"{c['id']}_{AHORA:%H%M}.jpg"
             ruta.parent.mkdir(parents=True, exist_ok=True)
