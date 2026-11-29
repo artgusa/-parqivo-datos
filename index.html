@@ -1026,12 +1026,24 @@ function zoomable(cv,V,redraw,opts={}){
   addEventListener("mouseup",()=>{if(d){d=null;cv.style.cursor="grab";setTimeout(()=>V.moved=false,0)}});
 }
 
+
+// Mapa de calor en alta resolución: pantallas retina, radio que crece con el zoom y celdas más finas
+(function(){const P=L.HeatLayer.prototype;
+P._reset=function(){const tl=this._map.containerPointToLayerPoint([0,0]);L.DomUtil.setPosition(this._canvas,tl);const s=this._map.getSize(),d=Math.min(2,window.devicePixelRatio||1),w=Math.round(s.x*d),h=Math.round(s.y*d);
+ if(this._heat._width!==w||this._heat._height!==h){this._canvas.width=this._heat._width=w;this._canvas.height=this._heat._height=h;this._canvas.style.width=s.x+"px";this._canvas.style.height=s.y+"px"}
+ const k=Math.pow(2,(this._map.getZoom()-(this.options.zoomRef||15))*.7),r=Math.max(3,Math.min(26,(this.options.radius||10)*k))*d,b=Math.max(2,Math.min(26,(this.options.blur||12)*k))*d;
+ if(this._heat._r!==r+b){this._heat.radius(r,b)}this._redraw()};
+P._redraw=function(){if(!this._map)return;const d=Math.min(2,window.devicePixelRatio||1),r=this._heat._r/d,size=this._map.getSize(),max=this.options.max===undefined?1:this.options.max,cs=Math.max(1.5,r/4),grid=new Map(),data=[];
+ for(const ll of this._latlngs){const p=this._map.latLngToContainerPoint(ll);if(p.x<-r||p.y<-r||p.x>size.x+r||p.y>size.y+r)continue;const key=Math.floor(p.x/cs)*100000+Math.floor(p.y/cs),k=ll[2]===undefined?1:+ll[2],c=grid.get(key);
+  if(!c)grid.set(key,[p.x,p.y,k]);else{c[0]=(c[0]*c[2]+p.x*k)/(c[2]+k);c[1]=(c[1]*c[2]+p.y*k)/(c[2]+k);c[2]+=k}}
+ grid.forEach(c=>data.push([c[0]*d,c[1]*d,Math.min(c[2],max)]));this._heat.data(data).draw(this.options.minOpacity);this._frame=null};
+})();
 // ---------- mapas reales (Leaflet + satélite PNOA + mapa de calor)
 const HG={0.15:"#1d2b8f",0.35:"#1e88e5",0.55:"#00e5ff",0.7:"#ffee58",0.85:"#ff9800",1:"#ff1744"};
 const HGcss="linear-gradient(90deg,#1d2b8f,#1e88e5 25%,#00e5ff 45%,#ffee58 65%,#ff9800 82%,#ff1744)";
 function hcol(p){const st=[[0,[29,43,143]],[.25,[30,136,229]],[.45,[0,229,255]],[.65,[255,238,88]],[.82,[255,152,0]],[1,[255,23,68]]];p=Math.max(0,Math.min(1,p));let i=1;while(i<st.length-1&&st[i][0]<p)i++;const[a0,c0]=st[i-1],[a1,c1]=st[i],t=(p-a0)/(a1-a0);return `rgb(${c0.map((v,j)=>Math.round(v+(c1[j]-v)*t)).join(",")})`}
 const CEN=[40.4265,-3.6830];
-const hw=(v,p)=>Math.pow(Math.min(1,v/40),1.25)*.85*Math.min(1.3,.6+Math.sqrt(p)/6);
+const hw=(v,p)=>Math.pow(Math.min(1,v/45),1.4)*.55*Math.min(1.3,.6+Math.sqrt(p)/6);
 function mkMap(id,z=15){
   if(typeof L==="undefined"){$(id).innerHTML='<p class="note" style="padding:20px">No se ha podido cargar el mapa.</p>';return null}
   const m=L.map(id,{zoomControl:true,preferCanvas:true,attributionControl:true,minZoom:12,maxZoom:20}).setView(CEN,z);
@@ -1107,7 +1119,7 @@ $("bar1").onclick=e=>{const r=e.target.closest("[data-bb]");if(!r)return;BARS.fo
 $("top1").onclick=e=>{const r=e.target.closest("[data-ci]");if(!r)return;SEL2=+r.dataset.ci;D2=D1;H2=H1;$("rH2").value=H2;seg($("segDia2"),DIAS.map((d,i)=>[i,d]),D2,v=>{D2=+v;pinta2()});ir(2);centrar2(SEL2);pinta2()};
 let MP1=null,HT1=null;
 function heat1(){
-  if(!MP1){MP1=mkMap("mp1",15);if(!MP1)return;polysBarrios(MP1);HT1=L.heatLayer([],{radius:16,blur:20,maxZoom:17,max:1,minOpacity:.15,gradient:HG}).addTo(MP1);
+  if(!MP1){MP1=mkMap("mp1",15);if(!MP1)return;polysBarrios(MP1);HT1=L.heatLayer([],{radius:9,blur:11,maxZoom:17,max:1,minOpacity:.15,gradient:HG}).addTo(MP1);
     MP1.on("click",()=>{if(INFO_ON)abrir(Object.assign({k:"Explicación"},INFO.mapaLuz))})}
   HT1.setLatLngs(T.filter(t=>t[5]).map(t=>[t[1],t[0],hw(t[5][D1][H1],t[3])]));
   $("lbl1").textContent=`${DIAS[D1].toUpperCase()} · ${HRS[H1]}:00 · ${D1===5&&HRS[H1]>=15?"SIN SER (SÁBADO TARDE)":"OCUPACIÓN MEDIA "+fmt(occMedia(D1,H1),0)+" %"}`;
@@ -1132,7 +1144,7 @@ function sel2(ci,zoom){SEL2=ci;if(ci!=null)SELB2=null;if(zoom&&ci!=null&&MP2){co
 function initMap2(){
   MP2=mkMap("mp2",15);if(!MP2)return;
   POL2=polysBarrios(MP2,b=>{SELB2=SELB2===b?null:b;SEL2=null;pinta2()});
-  HT2=L.heatLayer([],{radius:16,blur:20,maxZoom:17,max:1,minOpacity:.12,gradient:HG}).addTo(MP2);
+  HT2=L.heatLayer([],{radius:9,blur:11,maxZoom:17,max:1,minOpacity:.12,gradient:HG}).addTo(MP2);
   MK2=T.map((t,i)=>{const mk=L.circleMarker([t[1],t[0]],{radius:3,weight:0,fillOpacity:.9,bubblingMouseEvents:false});mk.on("click",()=>sel2(t[4],false));mk.on("mouseover",e=>{const c=CL[t[4]],v=t[5]?t[5][D2][H2]:null;mk.bindTooltip(`<b>${esc(c.n)}, ${esc(t[6]||"")}</b><br>${cap(c.b)} · ${["azul","verde","alta rotación"][t[2]]} · ${t[3]} plazas<br>${DIAS[D2]} ${HRS[H2]}:00 → <b>${v==null?"sin dato":v+" %"}</b> (≈ ${v==null?"–":fmt(v*t[3]/100,1)} coches)`,{className:"tt-map",sticky:true}).openTooltip()});return mk});
   MP2.on("click",()=>{if(SEL2!=null||SELB2){SEL2=null;SELB2=null;pinta2()}});
   MP2.on("zoomend",()=>pinta2());
@@ -1481,7 +1493,7 @@ async function pinta10(force){
    <div><small class="mono" style="color:var(--mute);font-size:10px;letter-spacing:.12em">CALLE CON MÁS TRÁFICO (ZONA)</small><div style="font:300 18px/1.3 var(--sans);color:#fff;margin:8px 0 4px">${esc(top?top.n:"–")}</div><p class="note" style="margin-top:4px">${top?fmt(top.int)+" coches/h · a "+fmt(top.d)+" m del centro":""}</p></div></div>
    <p class="note" style="border-top:1px solid var(--line);padding-top:10px">En resumen: <b>${L.incidencias.length?L.incidencias.length+" obra(s) o corte(s) activos cerca":"ninguna obra ni corte cerca"}</b>, <b>${P?"protocolo de contaminación ACTIVO":"sin protocolo de contaminación"}</b> y el tráfico <b>${oc<10?"fluido":oc<25?"denso":"con retenciones"}</b>. Todo esto es lo que la app podrá decirle al conductor en tiempo real.</p>`:`<p class="note">Esperando la primera lectura.</p>`;
   // mapa (satélite + calor de tráfico)
-  if(!MP10){MP10=mkMap("mp10",15);if(MP10){polysBarrios(MP10);HT10=window.L.heatLayer([],{radius:28,blur:30,maxZoom:17,max:1,minOpacity:.15,gradient:HG}).addTo(MP10);LG10=window.L.layerGroup().addTo(MP10);MP10.on("click",()=>{SEL10=null;pinta10m()})}}
+  if(!MP10){MP10=mkMap("mp10",15);if(MP10){polysBarrios(MP10);HT10=window.L.heatLayer([],{radius:20,blur:22,maxZoom:17,max:1,minOpacity:.15,gradient:HG}).addTo(MP10);LG10=window.L.layerGroup().addTo(MP10);MP10.on("click",()=>{SEL10=null;pinta10m()})}}
   LIVEM=L;pinta10m();
   $("dvInc").innerHTML=L.incidencias.length?L.incidencias.map(a=>`<div class="r" style="grid-template-columns:22px minmax(0,1fr) 60px;cursor:default"><em style="color:${C.rd}">✕</em><div><b style="font-weight:500">${esc(a.tipo)}</b><div style="color:var(--mute);font-family:var(--sans);font-size:12px;margin-top:2px">${esc(a.desc)}</div><div style="color:var(--dim)">hasta ${esc(a.fin||"sin fecha")}</div></div><b style="text-align:right;font-weight:400">${fmt(a.d)} m</b></div>`).join(""):`<p class="note">Ninguna obra ni corte activo a menos de 1,5 km ahora mismo. Cuando aparezca uno, saldrá aquí y como ✕ roja en el mapa.</p>`;
   // cámaras: foto en directo del Ayuntamiento + contador de guardadas
