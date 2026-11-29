@@ -1,0 +1,35 @@
+name: Grabadora PARQIVO
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # cada 5 minutos (GitHub puede retrasarlo unos minutos)
+  workflow_dispatch: {}      # botón para lanzarla a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grabadora
+  cancel-in-progress: false
+
+jobs:
+  recoger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow
+      - name: Recoger datos
+        run: python grabadora/recoger.py
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "parqivo-grabadora"
+          git config user.email "grabadora@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "datos $(TZ=Europe/Madrid date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done
+          exit 1
