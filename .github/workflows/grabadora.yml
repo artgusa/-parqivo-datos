@@ -1,7 +1,8 @@
 name: Grabadora PARQIVO
 
 # GitHub no garantiza ejecutar el cron cada 5 minutos (en repos nuevos suele ir cada 30-60 min).
-# Por eso cada ejecución se queda ~55 minutos recogiendo datos cada 5 minutos y guardándolos.
+# Por eso cada ejecución se queda ~55 minutos recogiendo datos cada 5 minutos y guardándolos,
+# y al terminar se relanza a sí misma (workflow_dispatch). El cron queda de respaldo por si la cadena se corta.
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -9,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # para poder relanzarse sola al terminar
 
 concurrency:
   group: grabadora
@@ -38,3 +40,8 @@ jobs:
             fi
             [ "$i" -lt 11 ] && sleep $((300 - $(date +%s) % 300))
           done
+      - name: Relanzarse para la siguiente hora
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run grabadora.yml --ref main --repo "$GITHUB_REPOSITORY"
