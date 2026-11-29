@@ -728,7 +728,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th{font:10px var
 @media(max-width:800px){#nav{display:none}#main{left:0}}
 
 .map{background:#000;border-radius:0}.leaflet-pane canvas,.leaflet-pane svg{width:auto;max-width:none}.leaflet-container{background:#000;font-family:var(--mono)}
-.leaflet-tile-pane{filter:brightness(.62) saturate(.9) contrast(1.08)}
+.leaflet-tile-pane{filter:brightness(.88) saturate(1) contrast(1.05)}
 .leaflet-control-zoom a,.leaflet-control-layers{background:#000!important;color:#fff!important;border-color:var(--line2)!important}
 .leaflet-control-layers{border:1px solid var(--line2)!important;border-radius:2px!important;font-size:11px}.leaflet-control-layers-expanded{padding:8px 10px}
 .leaflet-bar{border:1px solid var(--line2)!important}.leaflet-bar a{border-bottom-color:var(--line)!important}
@@ -739,6 +739,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th{font:10px var
 .pk{position:relative;width:var(--r);height:var(--r);margin:calc(var(--r)/2)}.pk i{position:absolute;inset:0;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .pk b{position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);animation:pkp var(--s) infinite}.pk span{position:absolute;left:calc(var(--r) + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font:11px var(--sans);color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
 @keyframes pkp{from{transform:scale(1);opacity:.9}to{transform:scale(2.8);opacity:0}}
+.pk2{position:relative;display:flex;align-items:center;gap:6px;white-space:nowrap}.pk2 .sig{width:28px;height:28px;border-radius:5px;background:#1565c0;border:2px solid #fff;color:#fff;font:800 17px/24px var(--sans);text-align:center;box-shadow:0 0 0 3px var(--c),0 2px 8px rgba(0,0,0,.7)}
+.pk2 .lab{background:rgba(0,0,0,.82);border:1px solid rgba(255,255,255,.25);padding:3px 7px;border-radius:3px;font:11px/1.3 var(--sans);color:#fff}.pk2 .lab b{display:block;font-weight:600}.pk2 .lab span{color:#ccc;font:10.5px var(--mono)}.pk2 .lab i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:5px}
+.mk-ico{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.5);font-size:13px;line-height:22px;text-align:center}
 .mk-cam{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #e0e0e0;filter:drop-shadow(0 0 2px #000)}
 .mk-pea{width:11px;height:11px;background:var(--gr);border:1px solid #000}.mk-inc{color:var(--rd);font:bold 16px sans-serif;text-shadow:0 0 3px #000;line-height:16px;text-align:center}
 .g3c{display:grid;gap:12px;grid-template-columns:300px minmax(0,1fr) 330px}@media(max-width:1200px){.g3c{grid-template-columns:minmax(0,1fr)}}
@@ -984,7 +987,7 @@ const INFO={
  lluvia:{t:"Lluvia",que:"Cambio de coches aparcados frente a la misma hora de la semana pasada, según si llovió en las 3 horas anteriores.",leer:"Con lluvia fuerte hay un poco menos de coches con tique. Es un efecto pequeño y de pocas horas al año.",fuente:"Estaciones meteorológicas municipales, por hora, 2026."},
  temperatura:{t:"Temperatura",que:"Lo mismo, según si hace más frío o calor que la semana pasada a esa hora.",leer:"Todas las barras están cerca de 0: la temperatura no cambia nada."},
  residentes:{t:"Residentes por plaza verde",que:"Distintivos de residente del SER dividido entre plazas verdes de cada barrio. Cuanto más alto, más vecinos compiten por cada plaza verde.",datos:"Autorizaciones de residentes del SER (Ayuntamiento) y plazas del inventario SER 2026.",leer:"Los tres del piloto (en rojo) están por debajo de la mediana de Madrid. En la app sirve para avisar de que en las verdes de Goya habrá más competencia de vecinos, sobre todo de noche."},
- mapaEntorno:{t:"Mapa del entorno",que:"Todo lo físico que rodea la zona: parkings, medidores de tráfico, cámaras, contadores de peatones y obras.",leer:"Los parkings cambian de color con la hora (azul = vacío, rojo = lleno). El anillo exterior parpadea más rápido cuanto más lleno está. Activa y quita capas arriba."},
+ mapaEntorno:{t:"Mapa del entorno",que:"Todo lo físico que rodea la zona sobre la foto aérea: parkings públicos, cámaras, contadores de peatones, obras y (si los activas) medidores de tráfico.",leer:"Cada parking es una señal azul con una <b>P</b>. El borde y la etiqueta dicen cómo suele estar a la hora elegida: <b>verde</b> = hay sitio, <b>naranja</b> = bastante lleno, <b>rojo</b> = casi lleno. Pulsa uno y los demás se vuelven transparentes; pulsa en un sitio vacío para verlos todos."},
  parkings:{t:"Parkings",que:"Parkings públicos EMT a menos de 1,6 km con datos de ocupación por hora en 2026.",leer:"Están ordenados del que más sitio suele tener al que menos, para el tipo de día y la hora elegidos. En la app: «la calle está llena, el parking X suele tener sitio a esta hora».",conc:"No ayudan a predecir la calle: los usa otra gente (trabajadores de 9 a 18) y se llenan a las 12, cuando la calle aún no está a tope."},
  horizonte:{t:"El día de la zona",que:"El arco es el horario del SER: de las 9 a las 21 h. El punto avanza con la hora que ves en el mapa.",leer:"Su brillo sube con la ocupación media de la zona a esa hora. Abajo, el día de la semana y la hora punta (la hora con más coches con tique)."},
  barrios1:{t:"Barrios",que:"La ocupación media por tiques de cada barrio del piloto, hora a hora, el día elegido.",leer:"La línea fina es el día; el punto, la hora actual. A la derecha, el valor ahora y la hora punta. Pulsa un barrio para ir al mapa calle a calle filtrado por él."},
@@ -1047,10 +1050,10 @@ const hw=(v,p)=>Math.pow(Math.min(1,v/45),1.4)*.55*Math.min(1.3,.6+Math.sqrt(p)/
 function mkMap(id,z=15){
   if(typeof L==="undefined"){$(id).innerHTML='<p class="note" style="padding:20px">No se ha podido cargar el mapa.</p>';return null}
   const m=L.map(id,{zoomControl:true,preferCanvas:true,attributionControl:true,minZoom:12,maxZoom:20}).setView(CEN,z);
-  const pnoa=L.tileLayer("https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}",{maxZoom:20,maxNativeZoom:19,attribution:"Ortofoto PNOA © IGN"});
+  const pnoa=L.tileLayer("https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}",{maxZoom:20,maxNativeZoom:19,attribution:"Ortofoto PNOA © IGN"});
   const esri=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:20,maxNativeZoom:19,attribution:"Imágenes © Esri, Maxar"});
   const lbl=L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:20,attribution:"© OpenStreetMap © CARTO",pane:"shadowPane"});
-  let err=0;pnoa.on("tileerror",()=>{if(++err===8&&m.hasLayer(pnoa)){m.removeLayer(pnoa);esri.addTo(m)}});
+  let err=0,ok=0;pnoa.on("tileload",()=>ok++);pnoa.on("tileerror",()=>{if(++err>=3&&ok===0&&m.hasLayer(pnoa)){m.removeLayer(pnoa);esri.addTo(m)}});
   pnoa.addTo(m);lbl.addTo(m);
   L.control.layers({"Satélite (IGN)":pnoa,"Satélite (Esri)":esri},{"Nombres de calles":lbl},{position:"topright"}).addTo(m);
   L.control.scale({imperial:false,position:"bottomleft"}).addTo(m);
@@ -1395,7 +1398,7 @@ PINT[7]=pinta7;
 
 // =============== 08 PARKINGS / ENTORNO
 const M8=RE.mapa;let T8="laborable",H8=18,PLAY8=false,L8={pk:true,med:false,cam:true,pea:true,inc:true},SEL8=null,MP8=null,LY8={},lt8=0;
-const CAP8=[["pk","Parkings",C.am],["med","Medidores de tráfico",C.bl],["cam","Cámaras",C.vi],["pea","Peatones",C.gr],["inc","Obras",C.rd]];
+const CAP8=[["pk","🅿️ Parkings","#1565c0"],["med","Medidores de tráfico",C.bl],["cam","📷 Cámaras",C.vi],["pea","🚶 Peatones",C.gr],["inc","✕ Obras",C.rd]];
 $("capas8").innerHTML=CAP8.map(([k,t,c])=>`<button class="chip" data-l="${k}" aria-pressed="${L8[k]}"><i style="background:${c}"></i>${t}</button>`).join("");
 $("capas8").onclick=e=>{const b=e.target.closest("button");if(!b)return;L8[b.dataset.l]=!L8[b.dataset.l];b.setAttribute("aria-pressed",L8[b.dataset.l]);capas8()};
 seg($("segTipo8"),[["laborable","Lun–Jue"],["viernes","Vie"],["sabado","Sáb"],["domingo","Dom"]],T8,v=>{T8=v;lista8();est8()});
@@ -1406,9 +1409,9 @@ const pv8=p=>p.perfil&&p.perfil[T8]?p.perfil[T8][H8]:null;
 function lista8(){$("list8").innerHTML=PKV.filter(p=>pv8(p)!=null).map(p=>({p,v:pv8(p)})).sort((a,b)=>a.v-b.v).map((x,j)=>`<div class="r ${SEL8&&SEL8[0]==="pk"&&PK[SEL8[1]]===x.p?"sel":""}" data-p="${PK.indexOf(x.p)}"><em>${String(j+1).padStart(2,"0")}</em><div>${esc(x.p.nombre)} <span style="color:var(--dim)">· ${fmt(x.p.dist)} m</span><div class="bar"><i style="width:${x.v}%;background:${hcol(x.v/100)}"></i></div></div><b style="text-align:right;color:${hcol(x.v/100)}">${x.v}%</b></div>`).join("")+PK.filter(p=>pv8(p)==null).map(p=>`<div class="r" style="opacity:.45"><em>—</em><div>${esc(p.nombre)} <span style="color:var(--dim)">· sin datos</span></div><b></b></div>`).join("")}
 $("list8").onclick=e=>{const r=e.target.closest("[data-p]");if(!r)return;sel8(["pk",+r.dataset.p],true)};
 function icon8(k,o){
-  if(k==="pk"){const v=pv8(o),c=v==null?"#777":hcol(v/100),r=Math.round(8+Math.sqrt(o.plazas||100)*.45);return L.divIcon({className:"",iconSize:[r*2,r*2],html:`<div class="pk" style="--c:${c};--r:${r}px;--s:${v==null?0:(2.4-v/60).toFixed(2)}s"><i></i><b></b><span>${esc(o.nombre)}${v!=null?" · "+v+"%":""}</span></div>`})}
-  if(k==="cam")return L.divIcon({className:"",iconSize:[14,14],html:`<div class="mk-cam"></div>`});
-  if(k==="pea")return L.divIcon({className:"",iconSize:[12,12],html:`<div class="mk-pea"></div>`});
+  if(k==="pk"){const v=pv8(o),c=v==null?"#777":v>=85?"#ff1744":v>=65?"#ff9800":"#2ee59d",txt=v==null?"sin datos":(v>=85?"casi lleno":v>=65?"bastante lleno":"hay sitio")+" · "+v+" %";return L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],html:`<div class="pk2" style="--c:${c}"><div class="sig">P</div><div class="lab"><b>${esc(o.nombre)}</b><span><i></i>${txt}</span></div></div>`})}
+  if(k==="cam")return L.divIcon({className:"",iconSize:[24,24],iconAnchor:[12,12],html:`<div class="mk-ico" title="Cámara">📷</div>`});
+  if(k==="pea")return L.divIcon({className:"",iconSize:[24,24],iconAnchor:[12,12],html:`<div class="mk-ico" title="Contador de peatones">🚶</div>`});
   if(k==="inc")return L.divIcon({className:"",iconSize:[16,16],html:`<div class="mk-inc">✕</div>`});
 }
 function initMap8(){
