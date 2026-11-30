@@ -797,20 +797,6 @@
    "d": 432
   },
   {
-   "id": "Camara04318",
-   "url": "https://informo.madrid.es/cameras/Camara04318.jpg",
-   "lat": 40.421854,
-   "lon": -3.680115,
-   "d": 571
-  },
-  {
-   "id": "Camara04307",
-   "url": "https://informo.madrid.es/cameras/Camara04307.jpg",
-   "lat": 40.424898,
-   "lon": -3.675876,
-   "d": 629
-  },
-  {
    "id": "Camara04308",
    "url": "https://informo.madrid.es/cameras/Camara04308.jpg",
    "lat": 40.420887,
@@ -818,25 +804,11 @@
    "d": 636
   },
   {
-   "id": "Camara01301",
-   "url": "https://informo.madrid.es/cameras/Camara01301.jpg",
-   "lat": 40.425669,
-   "lon": -3.690516,
-   "d": 643
-  },
-  {
    "id": "Camara04324",
    "url": "https://informo.madrid.es/cameras/Camara04324.jpg",
    "lat": 40.432675,
    "lon": -3.683569,
    "d": 688
-  },
-  {
-   "id": "Camara07303",
-   "url": "https://informo.madrid.es/cameras/Camara07303.jpg",
-   "lat": 40.430644,
-   "lon": -3.68911,
-   "d": 693
   },
   {
    "id": "Camara03308",
@@ -860,13 +832,6 @@
    "d": 814
   },
   {
-   "id": "Camara07313",
-   "url": "https://informo.madrid.es/cameras/Camara07313.jpg",
-   "lat": 40.433066,
-   "lon": -3.688497,
-   "d": 866
-  },
-  {
    "id": "Camara01322",
    "url": "https://informo.madrid.es/cameras/Camara01322.jpg",
    "lat": 40.422185,
@@ -874,6 +839,6 @@
    "d": 870
   }
  ],
- "camaras_guardar": 15,
+ "camaras_guardar": 10,
  "camaras_cada_min": 15
 }
