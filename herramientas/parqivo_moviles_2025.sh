@@ -33,23 +33,28 @@ filtrar() {
     END { for (k in s) printf "%s,%.1f\n", k, s[k] }'
 }
 
-ok=0; fallo=0
+ok=0; fallo=0; rm -f fallos.txt
 for m in 01 02 03 04 05 06 07 08 09 10 11 12; do
   for d in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do
     dia="2025${m}${d}"
     out="dias/${dia}.csv"
     if [ -s "$out" ]; then ok=$((ok+1)); continue; fi
     url="$BASE/$RUTA/2025-${m}/${dia}_Viajes_distritos.csv.gz"
-    if ! curl -sfI "$url" >/dev/null; then
-      # Plan B: buscar el nombre real del archivo en el listado del mes
-      clave=$(curl -s "$BASE/?prefix=$RUTA/2025-${m}/&delimiter=/" | grep -o "<Key>[^<]*${dia}[^<]*</Key>" | head -1 | sed -e 's/<Key>//' -e 's#</Key>##')
-      if [ -z "$clave" ]; then echo "✗ $dia no encontrado"; fallo=$((fallo+1)); continue; fi
-      url="$BASE/$clave"
-    fi
     printf "↓ %s ... " "$dia"
-    curl -s "$url" | gunzip -c | filtrar > "$out.tmp"
-    if [ -s "$out.tmp" ]; then mv "$out.tmp" "$out"; echo "ok ($(wc -l < "$out" | tr -d ' ') filas)"; ok=$((ok+1))
-    else rm -f "$out.tmp"; echo "falló"; fallo=$((fallo+1)); fi
+    hecho=0
+    for intento in 1 2 3 4; do
+      curl -sf --retry 5 --retry-delay 10 --connect-timeout 30 "$url" | gunzip -c 2>/dev/null | filtrar > "$out.tmp"
+      if [ -s "$out.tmp" ]; then hecho=1; break; fi
+      if [ "$intento" = "2" ]; then
+        # Plan B: buscar el nombre real del archivo en el listado del mes
+        clave=$(curl -s "$BASE/?prefix=$RUTA/2025-${m}/&delimiter=/" | grep -o "<Key>[^<]*${dia}[^<]*</Key>" | head -1 | sed -e 's/<Key>//' -e 's#</Key>##')
+        [ -n "$clave" ] && url="$BASE/$clave"
+      fi
+      printf "(reintento %s) " "$intento"; sleep 20
+    done
+    if [ "$hecho" = "1" ]; then mv "$out.tmp" "$out"; echo "ok ($(wc -l < "$out" | tr -d ' ') filas)"; ok=$((ok+1))
+    else rm -f "$out.tmp"; echo "falló"; fallo=$((fallo+1)); echo "$dia $url" >> fallos.txt; fi
+    sleep 2
   done
 done
 
