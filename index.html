@@ -1492,7 +1492,7 @@ function frame8(ts){if(MOD!==8)return;if(PLAY8&&ts-lt8>800){lt8=ts;H8=(H8+1)%24;
 PINT[8]=()=>{if(!MP8)initMap8();else setTimeout(()=>MP8.invalidateSize(),50);lista8();det8();requestAnimationFrame(frame8)};
 
 // =============== 09 FUENTES
-$("kpis9").innerHTML=[["Filas de tiques leídas",fmt(O.periodo.filas)],["Tiques usados",fmt(O.periodo.usadas)],["Horas de tráfico",fmt(108*24*273)],["Modelos entrenados",fmt(16*6*3)]].map(([a,b])=>`<div class="pn kpi"><small>${a}</small><b style="font-size:26px">${b}</b></div>`).join("");
+
 const FU=[["Tiques del SER","Ayuntamiento · datos abiertos","ene–sep 2026","Trimestral (meses de retraso)","Base del modelo y del mapa","ok","Cada fila es un tique: inicio, fin, parquímetro o app, barrio y tipo de plaza. "+fmt(O.periodo.filas)+" filas."],
  ["Calles y parquímetros del SER","Ayuntamiento · datos abiertos","2026","Anual","Plazas por tramo y posición de cada parquímetro","ok",fmt(T.length)+" tramos en la zona y "+O.parquimetros_usados+" parquímetros usados."],
  ["Tráfico · medidores","Ayuntamiento · informo.madrid.es","ene–sep 2026","Cada 5 min (pm.xml)","Probado: aporta muy poco","mid","108 medidores a menos de 1 km, intensidad y ocupación cada 15 min."],
@@ -1501,7 +1501,7 @@ const FU=[["Tiques del SER","Ayuntamiento · datos abiertos","ene–sep 2026","T
  ["Incidencias / obras","Ayuntamiento · informo.madrid.es","Hoy","Cada 5 min","Avisos de cortes y de protocolo","ok","Incluye el escenario de contaminación vigente."],
  ["Peatones","Ayuntamiento · aforos","2024","Anual","Forma del día","mid","30 contadores en Madrid; el más cercano en Goya, a 416 m."],
  ["Distintivos de residente","Ayuntamiento · SER","Último publicado","Anual","Competencia en plazas verdes","ok","135.753 autorizaciones en Madrid."],
- ["Cámaras de tráfico","Ayuntamiento · informo.madrid.es","Hoy","Foto cada pocos min","Pendiente de revisar","mid","15 a menos de 1 km."],
+ ["Cámaras de tráfico","Ayuntamiento · informo.madrid.es","Hoy","Foto cada 15 min (grabadora)","4 de 15 ven plazas","mid","15 a menos de 1 km. Ven plazas: Velázquez–Juan Bravo, Velázquez–Goya, Velázquez–Ortega y Gasset y Alcalá–Velázquez. La grabadora guarda 10."],
  ["Parkings EMT","EMT · datos abiertos","2026","Horario","Alternativa en la app","ok",PKV.length+" parkings cercanos con datos."],
  ["Carga y descarga","Ayuntamiento · datos abiertos","2026","Mensual","Plazas extra fuera de horario","ok","240 reservas con 897 plazas en los tres barrios. El horario viene en el texto del cartel."],
  ["Censo de locales","Ayuntamiento · datos abiertos","2026","Mensual","Probado: no aporta","no","3.157 locales abiertos en calles con plazas. Su efecto aparente se debe a las plazas azules."],
@@ -1509,8 +1509,16 @@ const FU=[["Tiques del SER","Ayuntamiento · datos abiertos","ene–sep 2026","T
  ["Centros educativos","Ayuntamiento · datos abiertos","2026","Mensual","Probado: no se nota","no","Sin horarios de entrada y salida."],
  ["Garajes y vados","OpenStreetMap","Hoy","Continua","Probado: no se nota","no","280 puntos; incompleto (el Ayuntamiento no publica los vados)."],
  ["Paradas de taxi","Ayuntamiento · geoportal","2026","—","Probado: casi todas 24 h","no","68 paradas y 315 plazas; solo 13 plazas son de lunes a viernes."],
+ ["Eventos","setlist.fm · Wikipedia · calendario","ene–sep 2026","—","Por probar","mid","Conciertos y baloncesto en el Movistar Arena (Goya), fútbol en el Bernabéu, rebajas y festivos. Primer vistazo: Goya +2,6 % por la tarde con baloncesto."],
  ["Viajes de móviles","Ministerio de Transportes","oct 2025","Diario (con retraso)","Sin datos 2026","no","≈630.000 viajes/día a Salamanca en laborable."]];
 $("tb9").innerHTML=`<thead><tr><th>Dato</th><th>Origen</th><th>Periodo</th><th>Actualización</th><th>Uso en PARQIVO</th></tr></thead><tbody>`+FU.map((f,i)=>`<tr data-f="${i}"><td><span class="dot" style="background:${f[5]==="ok"?C.gr:f[5]==="mid"?C.am:C.rd}"></span><b>${f[0]}</b></td><td style="color:var(--mute)">${f[1]}</td><td class="mono">${f[2]}</td><td>${f[3]}</td><td>${f[4]}</td></tr>`).join("")+`</tbody>`;
+const FX9=DATA.fijos,NFIJ=FX9?FX9.n_locales+Object.values(FX9.terr).reduce((a,b)=>a+b,0)+FX9.cyd.length+FX9.col.length+FX9.gar.length+FX9.taxi.paradas:0;
+$("kpis9").innerHTML=(()=>{const n=FU.length,ok=FU.filter(f=>f[5]==="ok").length,mid=FU.filter(f=>f[5]==="mid").length,no=n-ok-mid;
+ return [["Fuentes probadas",fmt(n),`<span style="color:${C.gr}">${ok} se usan</span> · <span style="color:${C.am}">${mid} parcial</span> · <span style="color:${C.rd}">${no} no aportan</span>`,`<svg viewBox="0 0 300 10" preserveAspectRatio="none" style="height:10px">${segH(0,0,300*ok/n,10,1,1,C.gr,{n:ok,gap:3})}${segH(300*ok/n+3,0,300*mid/n-3,10,1,1,C.am,{n:mid,gap:3})}${segH(300*(ok+mid)/n+3,0,300*no/n-3,10,1,1,C.rd,{n:no,gap:3})}</svg>`],
+ ["Filas de tiques leídas",fmt(O.periodo.filas),fmt(O.periodo.usadas)+" usadas",""],
+ ["Datos fijos de calle",fmt(NFIJ),"locales, terrazas, carga y descarga, colegios, garajes y taxis",""],
+ ["Horas de tráfico · modelos",fmt(108*24*273),fmt(16*6*3)+" modelos entrenados",""]]
+ .map(([a,b,c,v])=>`<div class="pn kpi"><small>${a}</small><b style="font-size:26px">${b}</b><i>${c}</i>${v?`<div class="viz">${v}</div>`:""}</div>`).join("")})();
 $("tb9").onclick=e=>{const r=e.target.closest("[data-f]");if(!r)return;const f=FU[+r.dataset.f];abrir({k:"Fuente",t:f[0],datos:f[6],que:"Origen: "+f[1]+". Periodo: "+f[2]+". Se actualiza: "+f[3]+".",conc:f[4],tags:[[f[5]==="ok"?"Se usa":f[5]==="mid"?"Uso parcial":"No aporta",f[5]]]})};
 PINT[9]=()=>{};
 
