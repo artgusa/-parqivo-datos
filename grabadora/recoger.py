@@ -145,21 +145,31 @@ def camaras():
 # ---------------------------------------------------------------- 4. resumen para el terminal
 def resumen(activas, proto):
     zona = {m["id"] for m in CFG["medidores"] if m["d"] <= CFG["radio_zona_trafico_m"]}
-    serie, ahora = {}, {}
-    for dia in [(AHORA - timedelta(days=1)).strftime("%Y-%m-%d"), HOY]:
-        p = DIR / "trafico" / f"{dia}.csv"
-        if not p.exists():
+    serie, ahora, dias15 = {}, {}, {}
+    recientes = {(AHORA - timedelta(days=1)).strftime("%Y-%m-%d"), HOY}
+    limite = (AHORA - timedelta(days=14)).strftime("%Y-%m-%d")
+    for p in sorted((DIR / "trafico").glob("*.csv")):
+        dia = p.stem
+        if dia < limite:
             continue
         for r in csv.DictReader(open(p, encoding="utf-8")):
             i = num(r["intensidad"])
             if i is None or i < 0:
                 continue
             if r["id"] in zona:
-                s = serie.setdefault(r["fecha_hora"], [0, 0, 0])
-                s[0] += i
-                s[1] += num(r["ocupacion"]) or 0
-                s[2] += 1
-            ahora[r["id"]] = [r["fecha_hora"], i, num(r["ocupacion"]), num(r["carga"])]
+                fh = r["fecha_hora"]
+                b = fh[:14] + f"{int(fh[14:16]) // 15 * 15:02d}"
+                d = dias15.setdefault(b, [0, 0, 0])
+                d[0] += i
+                d[1] += num(r["ocupacion"]) or 0
+                d[2] += 1
+                if dia in recientes:
+                    s = serie.setdefault(fh, [0, 0, 0])
+                    s[0] += i
+                    s[1] += num(r["ocupacion"]) or 0
+                    s[2] += 1
+            if dia in recientes:
+                ahora[r["id"]] = [r["fecha_hora"], i, num(r["ocupacion"]), num(r["carga"])]
     corte = (AHORA - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M")
     serie = [[k, round(v[0] / v[2]), round(v[1] / v[2], 1)] for k, v in sorted(serie.items()) if k >= corte and v[2]]
     ult = max((v[0] for v in ahora.values()), default=None)
@@ -181,6 +191,7 @@ def resumen(activas, proto):
         "ejecuciones": int(prev.get("ejecuciones", 0)) + 1,
         "registros": {"trafico_filas": n_traf, "dias_trafico": len(list((DIR / "trafico").glob("*.csv"))), "fotos": len(fotos)},
         "trafico_24h": serie,
+        "trafico_dias": [[k, round(v[0] / v[2]), round(v[1] / v[2], 1)] for k, v in sorted(dias15.items()) if v[2]],
         "medidores_ahora": med,
         "incidencias": activas,
         "protocolo": proto,
