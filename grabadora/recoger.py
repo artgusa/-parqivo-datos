@@ -14,8 +14,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
+import sys
 
 RAIZ = Path(__file__).resolve().parent.parent
+if (RAIZ / "grabadora" / "PAUSA").exists():
+    print("Grabadora en pausa"); sys.exit(0)
 CFG = json.loads((RAIZ / "grabadora" / "config.json").read_text(encoding="utf-8"))
 DATA = RAIZ / "data"
 DIR = DATA / "directo"

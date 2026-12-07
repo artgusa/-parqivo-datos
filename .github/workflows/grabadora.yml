@@ -3,9 +3,9 @@ name: Grabadora PARQIVO
 # GitHub no garantiza ejecutar el cron cada 5 minutos (en repos nuevos suele ir cada 30-60 min).
 # Por eso cada ejecución se queda ~55 minutos recogiendo datos cada 5 minutos y guardándolos,
 # y al terminar se relanza a sí misma (workflow_dispatch). El cron queda de respaldo por si la cadena se corta.
+# EN PAUSA desde el 7-dic-2026: informo.madrid.es nos devuelve 403 desde el 3-dic.
+# Para reanudar (cuando haya permiso): borrar grabadora/PAUSA y volver a poner el cron.
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -30,6 +30,7 @@ jobs:
         run: |
           git config user.name "parqivo-grabadora"
           git config user.email "grabadora@users.noreply.github.com"
+          if [ -f grabadora/PAUSA ]; then echo "Grabadora en pausa"; exit 0; fi
           for i in $(seq 1 11); do
             git pull -q --rebase -X theirs || true
             python grabadora/recoger.py || echo "recogida con errores"
@@ -41,7 +42,7 @@ jobs:
             if [ "$i" -lt 11 ]; then sleep $((300 - $(date +%s) % 300)); fi
           done
       - name: Relanzarse para la siguiente hora
-        if: always()
+        if: always() && hashFiles('grabadora/PAUSA') == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run grabadora.yml --ref main --repo "$GITHUB_REPOSITORY"
