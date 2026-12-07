@@ -33,7 +33,26 @@ def apuntar(parte, ok, detalle=""):
     print(("OK " if ok else "ERROR ") + parte, detalle)
 
 
+# Mismo dato publicado en el portal oficial de datos abiertos (por si informo falla)
+ALT = {
+    "https://informo.madrid.es/informo/tmadrid/pm.xml":
+        ["https://datos.madrid.es/egob/catalogo/202087-0-trafico-intensidad.xml"],
+    "https://informo.madrid.es/informo/tmadrid/incid_aytomadrid.xml":
+        ["https://datos.madrid.es/egob/catalogo/202062-0-trafico-incidencias-viapublica.xml"],
+}
+
+
 def bajar(url, intentos=3):
+    ultimo = None
+    for u in [url] + ALT.get(url, []):
+        try:
+            return _bajar(u, intentos)
+        except Exception as e:
+            ultimo = e
+    raise ultimo
+
+
+def _bajar(url, intentos=3):
     for i in range(intentos):
         try:
             r = S.get(url, timeout=40)
